@@ -384,24 +384,10 @@ export const DRAFT_PROMPTS_STYLES = `
   gap: 6px;
 }
 
-/* The confirmation dialog's body: the draft's first line, quoted so it is
-   obvious which draft the pending send or delete affects. It lives outside
-   ddp-root because the harness portals the dialog to the document body. */
-.ddp-confirm-preview {
-  margin: 0;
-  padding: 8px 10px;
-  color: var(--dsw-alias-label-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: break-word;
-  white-space: pre-wrap;
-  border: 0.5px solid var(--dsw-alias-border-l3);
-  border-radius: 7px;
-  background: var(--dsw-alias-bg-layer-2, transparent);
-}
-
-/* The send/delete preview stacks above its plan chip, like a saved row and
-   the discard dialog do: the text block, then the chip on its own line. */
+/* The send/delete preview stacks the full text above its plan chip, like a
+   saved row and the discard dialog do: the text block, then the chip on its
+   own line. It lives outside ddp-root because the harness portals the dialog
+   to the document body. */
 .ddp-confirm-preview-block {
   display: flex;
   flex-direction: column;

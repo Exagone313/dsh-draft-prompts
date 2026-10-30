@@ -31,7 +31,6 @@ import {
 } from "react";
 import {
   confirmedDraftAction,
-  draftConfirmationPreview,
   type DraftConfirmedAction,
   draftDiscardPreview,
   draftEditDecision,
@@ -462,9 +461,7 @@ function DraftRow(props: DraftRowProps): ReactNode {
       {confirmation === null ? null : (
         <DraftConfirmDialog
           action={confirmation}
-          preview={confirmation === "discard"
-            ? ""
-            : draftConfirmationPreview(draft.text)}
+          text={draft.text}
           planMode={draft.sendInPlanMode}
           status={draft.status}
           discardPreview={confirmation === "discard"

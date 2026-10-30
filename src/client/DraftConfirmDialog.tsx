@@ -7,8 +7,9 @@
 // an edited draft throws its local changes away, so all three go through the
 // same harness Modal the sibling plugin uses, with what each action will affect
 // shown and Cancel as the initial focus: a stray Enter dismisses the dialog
-// instead of confirming it. A discard compares both versions: the editor text
-// Cancel throws away and the stored text it reverts to.
+// instead of confirming it. A send or delete shows the draft's complete text in
+// a scrollable block; a discard compares both versions: the editor text Cancel
+// throws away and the stored text it reverts to.
 import type { TranslateNS } from "@deepseek-ai/dsh-client-locale/client";
 import { Button, Modal } from "@deepseek-ai/dsh-client-ui-primitives";
 import type { ReactNode } from "react";
@@ -22,11 +23,11 @@ import type { DraftPromptStatus } from "../draft-prompts.js";
 import { NS } from "../locales.js";
 import { PlanModeIndicator } from "./plan-mode-indicator.js";
 
-/** One open confirmation: the action, its preview, and the two outcomes. */
+/** One open confirmation: the action, what it affects, and the two outcomes. */
 export interface DraftConfirmDialogProps {
   readonly action: DraftConfirmedAction;
-  /** The first line of the sent or deleted draft, already shortened. */
-  readonly preview: string;
+  /** The complete text of the sent or deleted draft. */
+  readonly text: string;
   /** Whether the sent or deleted draft is in plan mode. */
   readonly planMode: boolean;
   /** The record's status, which the delete copy follows. */
@@ -146,13 +147,13 @@ function DraftDiscardBody(
 
 /**
  * Draw the confirmation dialog for one draft action.
- * @param props - action, preview, copy, and the cancel and confirm callbacks.
+ * @param props - action, full text, copy, and the cancel and confirm callbacks.
  * @returns the portaled dialog.
  */
 export function DraftConfirmDialog(props: DraftConfirmDialogProps): ReactNode {
   const {
     action,
-    preview,
+    text,
     planMode,
     status,
     discardPreview,
@@ -183,12 +184,10 @@ export function DraftConfirmDialog(props: DraftConfirmDialogProps): ReactNode {
     body = discardPreview === null
       ? null
       : <DraftDiscardBody preview={discardPreview} t={t} />;
-  } else if (preview !== "" || planMode) {
+  } else if (text !== "" || planMode) {
     body = (
       <div className="ddp-confirm-preview-block">
-        {preview === ""
-          ? null
-          : <p className="ddp-confirm-preview">{preview}</p>}
+        {text === "" ? null : <div className="ddp-confirm-text">{text}</div>}
         {planMode
           ? (
             <div className="ddp-composer-row">

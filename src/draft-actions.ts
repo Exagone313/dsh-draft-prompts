@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 // The pure action rules of one draft card: which controls the row offers, the
-// confirmation gate a send, delete or discard has to pass, and the preview the
+// confirmation gate a send, delete or discard has to pass, and the content the
 // confirmation dialog shows. Keeping them free of React and the DOM lets the
 // browser half and the tests share one source of truth.
 import {
@@ -206,23 +206,4 @@ export function draftDiscardPreview(
     sides: sameText ? [discarded] : [discarded, stored],
     sameText,
   };
-}
-
-/** Longest preview the confirmation dialog shows, counted in code points. */
-export const DRAFT_CONFIRM_PREVIEW_LENGTH = 120;
-
-/**
- * The one line of draft text a confirmation names: its first non-empty line,
- * trimmed, shortened to {@link DRAFT_CONFIRM_PREVIEW_LENGTH} code points with an
- * ellipsis when it is longer. Splitting by code point keeps an emoji whole.
- * @param text - the draft's full text.
- * @returns the preview line, or an empty string when the text has no content.
- */
-export function draftConfirmationPreview(text: string): string {
-  const line = text.split(/\r\n|\r|\n/u)
-    .map((part) => part.trim())
-    .find((part) => part !== "") ?? "";
-  const points = Array.from(line);
-  if (points.length <= DRAFT_CONFIRM_PREVIEW_LENGTH) return line;
-  return `${points.slice(0, DRAFT_CONFIRM_PREVIEW_LENGTH).join("")}…`;
 }

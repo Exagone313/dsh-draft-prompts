@@ -6,8 +6,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   confirmedDraftAction,
-  DRAFT_CONFIRM_PREVIEW_LENGTH,
-  draftConfirmationPreview,
   draftDeleteCopy,
   draftDiscardPreview,
   draftEditDecision,
@@ -221,17 +219,6 @@ test("an identical text shows one block and both plan flags", () => {
   assert.equal(preview.stored.sendInPlanMode, false);
 });
 
-test("the preview names the first non-empty trimmed line", () => {
-  assert.equal(draftConfirmationPreview("one line"), "one line");
-  assert.equal(
-    draftConfirmationPreview("\n\n   first line  \nsecond line"),
-    "first line",
-  );
-  assert.equal(draftConfirmationPreview("  padded  "), "padded");
-  assert.equal(draftConfirmationPreview(""), "");
-  assert.equal(draftConfirmationPreview(" \n\t\n"), "");
-});
-
 test("a load failure keeps the underlying reason", () => {
   assert.equal(
     draftFailureReason(
@@ -242,23 +229,4 @@ test("a load failure keeps the underlying reason", () => {
   assert.equal(draftFailureReason(new Error("network down")), "network down");
   assert.equal(draftFailureReason(new Error("  ")), "");
   assert.equal(draftFailureReason("plain failure"), "plain failure");
-});
-
-test("the preview is shortened without splitting a code point", () => {
-  const long = "a".repeat(DRAFT_CONFIRM_PREVIEW_LENGTH + 20);
-  const preview = draftConfirmationPreview(long);
-  assert.equal(
-    Array.from(preview).length,
-    DRAFT_CONFIRM_PREVIEW_LENGTH + 1,
-  );
-  assert.ok(preview.endsWith("…"));
-
-  const emoji = draftConfirmationPreview(
-    "😀".repeat(DRAFT_CONFIRM_PREVIEW_LENGTH + 5),
-  );
-  assert.equal(
-    Array.from(emoji).length,
-    DRAFT_CONFIRM_PREVIEW_LENGTH + 1,
-  );
-  assert.ok(emoji.endsWith("…"));
 });
