@@ -81,8 +81,8 @@ runs.
 
 ## Conventions
 
-- Work stays in one commit, `feat: initial version`; later changes amend it.
-  Never push.
+- Commit after each change, in small focused commits (one per logical change),
+  with a single-line message using conventional commits.
 - Files carry SPDX headers; validate compliance with
   `REUSE_ENCODING_MODULE=chardet reuse lint` (the `REUSE_ENCODING_MODULE`
   variable works around a reuse bug that otherwise false-positives certain UTF-8
