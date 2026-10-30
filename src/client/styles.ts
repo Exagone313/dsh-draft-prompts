@@ -439,6 +439,77 @@ export const DRAFT_PROMPTS_STYLES = `
   background: var(--dsw-alias-bg-layer-2, transparent);
 }
 
+/* The discard diff compares the unsaved edit with the stored version: a
+   scrollable line list, with the legend naming the two sides and the harness
+   diff tokens carrying the removed and added colours. */
+.ddp-confirm-diff-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.ddp-confirm-diff-legend-removed {
+  color: var(--dsw-alias-state-error-primary);
+}
+
+.ddp-confirm-diff-legend-added {
+  color: var(--dsw-alias-state-success-primary);
+}
+
+.ddp-confirm-diff {
+  box-sizing: border-box;
+  max-height: 160px;
+  overflow: auto;
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: 7px;
+  background: var(--dsw-alias-bg-layer-2, transparent);
+}
+
+.ddp-confirm-diff-line {
+  display: flex;
+  gap: 6px;
+  min-height: 1lh;
+  padding: 0 8px;
+}
+
+.ddp-confirm-diff-sign {
+  flex: 0 0 auto;
+  user-select: none;
+}
+
+.ddp-confirm-diff-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.ddp-confirm-diff-context {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.ddp-confirm-diff-added {
+  color: var(--dsw-alias-state-success-primary);
+  background: var(--dsw-alias-code-diff-added);
+}
+
+.ddp-confirm-diff-removed {
+  color: var(--dsw-alias-state-error-primary);
+  background: var(--dsw-alias-code-diff-deleted);
+}
+
+.ddp-confirm-diff-gap {
+  justify-content: center;
+  color: var(--dsw-alias-label-tertiary);
+  user-select: none;
+}
+
 .ddp-confirm-plan-change {
   display: flex;
   flex-wrap: wrap;

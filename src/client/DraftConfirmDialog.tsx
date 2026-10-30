@@ -8,15 +8,16 @@
 // same harness Modal the sibling plugin uses, with what each action will affect
 // shown and Cancel as the initial focus: a stray Enter dismisses the dialog
 // instead of confirming it. A send or delete shows the draft's complete text in
-// a scrollable block; a discard compares both versions: the editor text Cancel
-// throws away and the stored text it reverts to.
+// a scrollable block. A discard shows a line diff from the unsaved edit to the
+// stored version, so the user sees exactly what will be thrown away and what
+// will be restored.
 import type { TranslateNS } from "@deepseek-ai/dsh-client-locale/client";
 import { Button, Modal } from "@deepseek-ai/dsh-client-ui-primitives";
 import type { ReactNode } from "react";
 import {
   type DraftConfirmedAction,
-  type DraftConfirmSide,
   draftDeleteCopy,
+  type DraftDiffRow,
   type DraftDiscardPreview,
 } from "../draft-actions.js";
 import type { DraftPromptStatus } from "../draft-prompts.js";
@@ -54,44 +55,71 @@ function PlanModeFlag(
 }
 
 /**
- * One labelled version of the discard comparison, in its own scrollable block.
- * The plan chip sits on its own line under the text, like a saved draft's
- * marker under its text in the list, rather than beside the label.
- * @param props - the version and the translator.
- * @returns the labelled block.
+ * The explicit comparison of the two versions' plan-mode flags, used whenever
+ * the flag itself changes.
+ * @param props - the discard preview and the translator.
+ * @returns the discarded-to-stored flag row.
  */
-function DraftConfirmSideBlock(
+function DraftPlanChange(
   props: {
-    readonly side: DraftConfirmSide;
+    readonly preview: DraftDiscardPreview;
     readonly t: TranslateNS<typeof NS>;
   },
 ): ReactNode {
-  const { side, t } = props;
-  const label = side.role === "discarded"
-    ? "confirm.discardedLabel"
-    : "confirm.storedLabel";
+  const { preview, t } = props;
   return (
-    <div className="ddp-confirm-side">
-      <div className="ddp-confirm-side-head">
-        <span className="ddp-confirm-label">{t(label)}</span>
+    <div className="ddp-confirm-plan-change">
+      <div className="ddp-confirm-side">
+        <span className="ddp-confirm-label">
+          {t("confirm.discardedLabel")}
+        </span>
+        <PlanModeFlag on={preview.discarded.sendInPlanMode} t={t} />
       </div>
-      <div className="ddp-confirm-text">{side.text}</div>
-      {side.sendInPlanMode
-        ? (
-          <div className="ddp-composer-row">
-            <PlanModeIndicator t={t} />
-          </div>
-        )
-        : null}
+      <span className="ddp-confirm-arrow" aria-hidden="true">→</span>
+      <div className="ddp-confirm-side">
+        <span className="ddp-confirm-label">{t("confirm.storedLabel")}</span>
+        <PlanModeFlag on={preview.stored.sendInPlanMode} t={t} />
+      </div>
     </div>
   );
 }
 
 /**
- * The discard confirmation's body. Both versions appear in full when their
- * text differs; when only the plan flag changed, the shared text appears once
- * and an explicit comparison shows the two flags, instead of two identical
- * blocks.
+ * One row of the discard diff: its sign and line, or the ellipsis that marks
+ * omitted unchanged lines.
+ * @param props - the diff row.
+ * @returns the rendered row.
+ */
+function DraftDiffLine(props: { readonly row: DraftDiffRow }): ReactNode {
+  const { row } = props;
+  if (row.kind === "gap") {
+    return (
+      <div
+        className="ddp-confirm-diff-line ddp-confirm-diff-gap"
+        aria-hidden="true"
+      >
+        ⋯
+      </div>
+    );
+  }
+  return (
+    <div className={`ddp-confirm-diff-line ddp-confirm-diff-${row.kind}`}>
+      <span
+        className="ddp-confirm-diff-sign"
+        aria-hidden={row.kind === "context" ? "true" : undefined}
+      >
+        {row.kind === "added" ? "+" : row.kind === "removed" ? "-" : " "}
+      </span>
+      <span className="ddp-confirm-diff-text">{row.text}</span>
+    </div>
+  );
+}
+
+/**
+ * The discard confirmation's body. A text change becomes a line diff from the
+ * unsaved version to the stored one, with a plan comparison when that flag
+ * changes too; when only the plan flag changed, the shared text appears once
+ * and an explicit comparison shows the two flags.
  * @param props - the computed discard preview and the translator.
  * @returns the versions to compare.
  */
@@ -102,44 +130,47 @@ function DraftDiscardBody(
   },
 ): ReactNode {
   const { preview, t } = props;
-  if (!preview.sameText) {
+  if (preview.sameText) {
     return (
       <div className="ddp-confirm-sides">
-        {preview.sides.map((side) => (
-          <DraftConfirmSideBlock key={side.role} side={side} t={t} />
-        ))}
+        <div className="ddp-confirm-side">
+          <div className="ddp-confirm-side-head">
+            <span className="ddp-confirm-label">
+              {t("confirm.unchangedLabel")}
+            </span>
+          </div>
+          <div className="ddp-confirm-text">{preview.discarded.text}</div>
+        </div>
+        <div className="ddp-confirm-side">
+          <div className="ddp-confirm-side-head">
+            <span className="ddp-confirm-label">{t("confirm.planOnly")}</span>
+          </div>
+          <DraftPlanChange preview={preview} t={t} />
+        </div>
       </div>
     );
   }
+  const planChanged = preview.discarded.sendInPlanMode !==
+    preview.stored.sendInPlanMode;
   return (
     <div className="ddp-confirm-sides">
       <div className="ddp-confirm-side">
         <div className="ddp-confirm-side-head">
-          <span className="ddp-confirm-label">
-            {t("confirm.unchangedLabel")}
+          <span className="ddp-confirm-diff-legend">
+            <span className="ddp-confirm-diff-legend-removed">
+              - {t("confirm.discardedLabel")}
+            </span>
+            <span className="ddp-confirm-diff-legend-added">
+              + {t("confirm.storedLabel")}
+            </span>
           </span>
         </div>
-        <div className="ddp-confirm-text">{preview.discarded.text}</div>
-      </div>
-      <div className="ddp-confirm-side">
-        <div className="ddp-confirm-side-head">
-          <span className="ddp-confirm-label">{t("confirm.planOnly")}</span>
+        <div className="ddp-confirm-diff">
+          {preview.diff.map((row, index) => (
+            <DraftDiffLine key={index} row={row} />
+          ))}
         </div>
-        <div className="ddp-confirm-plan-change">
-          <div className="ddp-confirm-side">
-            <span className="ddp-confirm-label">
-              {t("confirm.discardedLabel")}
-            </span>
-            <PlanModeFlag on={preview.discarded.sendInPlanMode} t={t} />
-          </div>
-          <span className="ddp-confirm-arrow" aria-hidden="true">→</span>
-          <div className="ddp-confirm-side">
-            <span className="ddp-confirm-label">
-              {t("confirm.storedLabel")}
-            </span>
-            <PlanModeFlag on={preview.stored.sendInPlanMode} t={t} />
-          </div>
-        </div>
+        {planChanged ? <DraftPlanChange preview={preview} t={t} /> : null}
       </div>
     </div>
   );
@@ -147,7 +178,8 @@ function DraftDiscardBody(
 
 /**
  * Draw the confirmation dialog for one draft action.
- * @param props - action, full text, copy, and the cancel and confirm callbacks.
+ * @param props - action, full text, discard preview, copy, and the cancel and
+ * confirm callbacks.
  * @returns the portaled dialog.
  */
 export function DraftConfirmDialog(props: DraftConfirmDialogProps): ReactNode {
