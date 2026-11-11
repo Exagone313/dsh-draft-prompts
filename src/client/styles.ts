@@ -546,6 +546,10 @@ export const DRAFT_PROMPTS_STYLES = `
   font-size: 11px;
   line-height: 1.5;
 }
+
+.ddp-tab-title-icon {
+  flex: none;
+}
 `;
 
 /**

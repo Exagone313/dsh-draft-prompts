@@ -6,8 +6,10 @@
 // keeps a draft prompt library for the current Session and its Workspace.
 // Registration follows the public two-stage path only: the type into
 // `ctx.sidebarRightTabs`, the body into the keyed `sidebar.right.pane.tab` seat
-// under the definition's id. No shortcut is registered, and every registration
-// is guarded so a missing optional peer cannot make activation throw.
+// under the definition's id, and the guide card's artwork into the optional
+// `sidebar.right.pane.tab.title` seat under the same key. No shortcut is
+// registered, and every registration is guarded so a missing optional peer
+// cannot make activation throw.
 import type { Context as ClientContext } from "@deepseek-ai/cordis";
 import type {} from "@deepseek-ai/dsh-api-remotes/client";
 import type {} from "@deepseek-ai/dsh-api-session-controller/client";
@@ -23,6 +25,7 @@ import {
   DraftPromptsTab,
   type DraftPromptsTabInjected,
 } from "./DraftPromptsTab.js";
+import { draftPromptsTitle } from "./draft-prompts-title.js";
 import {
   DRAFT_PROMPTS_TAB_ID,
   draftPromptsTabDefinition,
@@ -82,6 +85,7 @@ function activate(ctx: ClientContext): void {
   const remote = ctx.remote;
   const t = locale.bind(NS);
   const client = createDraftPromptClient();
+  const tabTitle = draftPromptsTitle(DRAFT_PROMPTS_GUIDE_ICON);
 
   const send = async (
     draft: Parameters<DraftPromptsTabInjected["send"]>[0],
@@ -132,6 +136,20 @@ function activate(ctx: ClientContext): void {
       () =>
         tabs.register(draftPromptsTabDefinition(t, DRAFT_PROMPTS_GUIDE_ICON)),
       "draft-prompts: tab type",
+    );
+  });
+  guard("tab title", () => {
+    slots.inject(
+      "sidebar.right.pane.tab.title",
+      () =>
+        slots.register(
+          {
+            name: "sidebar.right.pane.tab.title",
+            key: DRAFT_PROMPTS_TAB_ID,
+            locale: NS,
+          },
+          tabTitle,
+        ),
     );
   });
   guard("tab body", () => {
