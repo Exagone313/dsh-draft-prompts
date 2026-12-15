@@ -35,7 +35,7 @@ const MIN_HEIGHT = draftInputHeight(DRAFT_INPUT_MIN_LINES);
 export function useAutoGrowTextarea(
   value: string,
   active = true,
-): RefObject<HTMLTextAreaElement> {
+): RefObject<HTMLTextAreaElement | null> {
   const ref = useRef<HTMLTextAreaElement>(null);
 
   const fit = useCallback(() => {

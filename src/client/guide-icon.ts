@@ -5,7 +5,7 @@
 // The guide card's glyph: the plugin's own `icon.svg`, inlined as a data URL by
 // the client bundle build. The card passes the harness's icon slot size, so the
 // image must fill exactly that square without growing the card's hit area.
-import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import { type ComponentType, createElement } from "react";
 
 /** Media type the data URL must carry before it counts as the plugin's icon. */

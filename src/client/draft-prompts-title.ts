@@ -8,11 +8,11 @@
 // this registration the chip shows the definition's bare text. The icon is
 // injected instead of imported so the title module stays free of the `./icon`
 // asset resolution, which only the client bundle can perform.
-import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type {
   PropsLocale,
   PropsRuntime,
-} from "@deepseek-ai/dsh-client-ui-slots";
+} from "@deepseek-ai/dsh-client-ui-slots/client";
 import type {} from "@deepseek-ai/dsh-client-ui-sidebar-right/client";
 import {
   type ComponentType,

@@ -20,7 +20,7 @@ const ID = "@exagone313/dsh-draft-prompts";
 const EXTERNALS = [
   "react",
   "react/jsx-runtime",
-  "@deepseek-ai/dsh-client-ui-primitives",
+  "@deepseek-ai/dsh-client-ui-primitives/client",
 ];
 
 // The guide card reaches the plugin's artwork through the package's `./icon`

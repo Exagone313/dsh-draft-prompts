@@ -4,7 +4,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { TranslateNS } from "@deepseek-ai/dsh-client-locale/client";
 import type { ReactElement } from "react";
 import {

@@ -9,7 +9,7 @@
 // here so the two halves cannot drift. A page type owns no shortcut: the guide
 // entry is its only entry point.
 import type { TranslateNS } from "@deepseek-ai/dsh-client-locale/client";
-import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives";
+import type { IconProps } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { SidebarRightTabDefinition } from "@deepseek-ai/dsh-client-ui-sidebar-right/client";
 import type { ComponentType } from "react";
 import { NS } from "../locales.js";

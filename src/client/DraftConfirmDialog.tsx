@@ -12,7 +12,7 @@
 // stored version, so the user sees exactly what will be thrown away and what
 // will be restored.
 import type { TranslateNS } from "@deepseek-ai/dsh-client-locale/client";
-import { Button, Modal } from "@deepseek-ai/dsh-client-ui-primitives";
+import { Button, Modal } from "@deepseek-ai/dsh-client-ui-primitives/client";
 import type { ReactNode } from "react";
 import {
   type DraftConfirmedAction,
