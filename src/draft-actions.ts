@@ -237,7 +237,7 @@ function draftDiffMiddle(
       newIndex++;
     } else if (
       table[(oldIndex + 1) * width + newIndex] >=
-        table[oldIndex * width + newIndex + 1]
+      table[oldIndex * width + newIndex + 1]
     ) {
       rows.push({ kind: "removed", text: oldLines[oldIndex] });
       oldIndex++;
