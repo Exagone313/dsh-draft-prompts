@@ -24,7 +24,7 @@ import {
 export const name = "draft-prompts";
 
 /** Host services the store and the workspace lookup read. */
-export const inject = ["storageDomain", "sessions", "workspaceRegistry"];
+export const inject = ["storageDomain", "workspaceRegistry"];
 
 /** Structural slice of one opened domain this plugin uses. */
 interface OpenedDraftDomain {
@@ -96,7 +96,7 @@ async function openStore(
 
 /**
  * Host plugin body.
- * @param ctx - host root context carrying storage, sessions, and workspaces.
+ * @param ctx - host root context carrying storage and workspaces.
  */
 export function apply(ctx: HostContext): void {
   const logger: DraftPromptLogger = {

@@ -40,8 +40,8 @@ export const inject = [
   "locale",
   "sidebarRightTabs",
   "remote",
-  "remote.commands",
-  "remote.session",
+  "remote:commands",
+  "remote:session",
 ];
 
 /**

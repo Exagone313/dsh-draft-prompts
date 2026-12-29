@@ -10,50 +10,41 @@ import {
 } from "./workspace-lookup.js";
 
 function context(
-  cwd: string | undefined,
-  resolve: (path: string) => Promise<{ readonly id: string } | undefined>,
+  resolve: (
+    sessionId: string,
+  ) => { readonly id: string } | undefined,
 ): WorkspaceLookupContext {
   return {
-    sessions: {
-      get: () => ({ header: cwd === undefined ? {} : { cwd } }),
-    },
-    workspaceRegistry: { resolveByPath: resolve },
+    workspaceRegistry: { resolveBySession: resolve },
   };
 }
 
-test("a session cwd resolves through the workspace registry", async () => {
+test("a session resolves through its workspace account", async () => {
   const looked: string[] = [];
   const value = await resolveWorkspaceId(
-    context("/work/project", async (path) => {
-      looked.push(path);
+    context((sessionId) => {
+      looked.push(sessionId);
       return { id: "w1" };
     }),
     "s1",
   );
   assert.equal(value, "w1");
-  assert.deepEqual(looked, ["/work/project"]);
+  assert.deepEqual(looked, ["s1"]);
 });
 
-test("a missing, unknown, or unreadable cwd yields no workspace", async () => {
+test("an ungrouped session or unavailable registry yields no workspace", async () => {
   assert.equal(
-    await resolveWorkspaceId(
-      context(undefined, async () => ({ id: "w1" })),
-      "s1",
-    ),
+    await resolveWorkspaceId(context(() => undefined), "s1"),
     "",
   );
   assert.equal(
-    await resolveWorkspaceId(context("", async () => ({ id: "w1" })), "s1"),
-    "",
-  );
-  assert.equal(
-    await resolveWorkspaceId(context("/gone", async () => undefined), "s1"),
+    await resolveWorkspaceId({}, "s1"),
     "",
   );
   assert.equal(
     await resolveWorkspaceId(
-      context("/gone", async () => {
-        throw new Error("ENOENT");
+      context(() => {
+        throw new Error("registry not ready");
       }),
       "s1",
     ),
